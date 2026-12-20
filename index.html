@@ -703,6 +703,34 @@ function visibleText(value,key){
 }
 var resultBox=document.createElement('div');resultBox.id='search-results';resultBox.setAttribute('aria-live','polite');
 E('nf').parentNode.insertBefore(resultBox,E('nf'));
+var pendingSearchReturn=null;
+function rememberSearchReturn(){
+ pendingSearchReturn={value:q.value,scrollY:window.pageYOffset||0,start:q.selectionStart,end:q.selectionEnd};
+}
+function restoreSearchReturn(){
+ if(!pendingSearchReturn)return;
+ var saved=pendingSearchReturn;pendingSearchReturn=null;
+ q.value=saved.value;
+ runSearch();
+ hideSuggestions();
+ requestAnimationFrame(function(){
+  try{q.focus({preventScroll:true})}catch(_){q.focus()}
+  if(typeof saved.start==='number'&&typeof saved.end==='number'&&q.setSelectionRange){
+   try{q.setSelectionRange(saved.start,saved.end)}catch(_){}
+  }
+  window.scrollTo(0,saved.scrollY);
+ });
+}
+// Quando todos os painéis forem fechados, restaura a pesquisa de origem.
+// Painéis internos podem fechar sem interromper um guia ou fluxograma aberto por cima.
+if(window.MutationObserver){
+ var searchReturnObserver=new MutationObserver(function(){
+  if(pendingSearchReturn&&!document.querySelector('.ov.on'))restoreSearchReturn();
+ });
+ document.querySelectorAll('.ov').forEach(function(overlay){
+  searchReturnObserver.observe(overlay,{attributes:true,attributeFilter:['class']});
+ });
+}
 var searchItems=[];
 function addSearch(title,category,terms,action,key){searchItems.push({title:title,category:category,terms:visibleText(terms),action:action,key:key||category+'|'+title})}
 function openAlarmRoot(){alm();E('ova').classList.add('on');E('cla').focus()}
@@ -776,7 +804,7 @@ function renderSearchResults(words){
   var title=document.createElement('span');title.textContent=hit.item.title;
   var meta=document.createElement('small');meta.textContent=hit.item.category;title.appendChild(meta);
   var ico=document.createElement('span');ico.className='ico';ico.setAttribute('aria-hidden','true');ico.textContent=icon;
-  b.appendChild(ico);b.appendChild(title);b.addEventListener('click',hit.item.action);resultBox.appendChild(b);
+  b.appendChild(ico);b.appendChild(title);b.addEventListener('click',function(){rememberSearchReturn();hit.item.action()});resultBox.appendChild(b);
  });
  return hits.length;
 }
