@@ -215,6 +215,11 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .g-alm{--c1:#FF8A5C;--c2:#E2402F}
 .g-app{--c1:#A98BFF;--c2:#5E3FE0}
 #nf{color:var(--mute);text-align:center;margin:30px 0}
+#search-results{display:none;grid-template-columns:1fr;gap:8px;margin:0 0 18px}
+.search-hit{min-height:58px!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;padding:10px 14px!important;border-radius:14px!important}
+.search-hit .ico{width:38px!important;height:38px!important;font-size:20px!important}
+.search-hit>span:last-child{font:600 18px/1.2 \"Barlow Semi Condensed\",sans-serif!important}
+.search-hit small{display:block;font:400 13px Barlow,sans-serif!important;color:var(--mute)!important;margin-top:3px}
 @media (hover:hover){.big:not(:disabled):hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 3px rgba(46,124,255,.22)}}
 .hero{height:52px;margin:0 0 12px;color:#EAF2FF;background:#0C3F75 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' fill='none' stroke='rgb(143,188,255)' stroke-opacity='.22' stroke-width='1.5'%3E%3Cpath d='M0 44H70L96 70H190M262 44H360M0 196H60L84 172H150V138M300 196H360'/%3E%3Ccircle cx='190' cy='70' r='4'/%3E%3Ccircle cx='262' cy='44' r='4'/%3E%3Ccircle cx='150' cy='138' r='4'/%3E%3Ccircle cx='300' cy='196' r='4'/%3E%3Cpath d='M36 116H44M40 112V120M226 120H234M230 116V124M326 96H334M330 92V100'/%3E%3Crect x='214' y='156' width='5' height='5'/%3E%3Crect x='34' y='214' width='5' height='5'/%3E%3C/svg%3E") repeat-x 50% 50%/360px 240px}
 .hi{display:flex;align-items:center;gap:10px;height:100%;max-width:480px;margin:0 auto;padding:0 14px}
@@ -244,6 +249,81 @@ main{max-width:1200px;padding:20px 28px 40px}
 .big .ico{width:64px;height:64px;font-size:32px}
 .tile>span:last-child{font-size:27px}
 }
+
+/* Organização da página inicial e acesso direto */
+.intro{padding:8px 2px 22px}
+.intro h2{font-size:clamp(27px,4vw,36px);letter-spacing:-.02em}
+.eyebrow{margin:0 0 8px;color:var(--acc);font:700 12px Barlow Semi Condensed,sans-serif;letter-spacing:.16em}
+.intro-sub{max-width:650px;margin:9px 0 0;color:var(--mute);font-size:15px}
+.g-quick{padding:18px;margin:0 0 30px;border:1px solid rgba(120,170,255,.22);border-radius:22px;background:linear-gradient(135deg,rgba(46,124,255,.13),rgba(255,255,255,.025))}
+.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick-action{min-height:112px!important;padding:14px!important}
+.quick-action .ico{width:42px!important;height:42px!important;font-size:22px!important}
+.quick-action>span:last-child{font-size:18px!important}
+.quick-action small{line-height:1.35}
+.grp:not(.g-quick){padding-top:4px}
+.grp:not(.g-quick) .sec{display:flex;align-items:center;gap:10px}
+.grp:not(.g-quick) .sec:after{content:"";height:1px;flex:1;background:var(--line)}
+#nf{padding:18px;border:1px dashed var(--line);border-radius:14px}
+@media(min-width:700px){.g-quick{padding:26px}.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-action{min-height:142px!important}.intro{padding:10px 2px 26px}}
+@media(max-width:420px){.quick-grid{grid-template-columns:1fr}.quick-action{min-height:82px!important;flex-direction:row!important;align-items:center!important}.quick-action>span:last-child{flex:1}}
+
+
+/* Navegação inicial simplificada: categorias fechadas até a escolha do usuário. */
+.grp{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045);overflow:hidden}
+.grp .cat-toggle{display:flex;width:100%;min-height:62px;align-items:center;justify-content:space-between;padding:14px 16px;border:0;background:transparent;color:var(--ink);text-align:left;font:600 21px "Barlow Semi Condensed",sans-serif;cursor:pointer}
+.grp .cat-toggle .chev{font:400 24px Barlow,sans-serif;color:var(--acc)}
+.grp .grid{display:none;padding:0 12px 12px;grid-template-columns:1fr;gap:8px}
+.grp.expanded .grid{display:grid}
+.grp .grid .big{min-height:58px;padding:10px 12px;border-radius:12px;box-shadow:none;flex-direction:row;align-items:center;gap:12px}
+.grp .grid .big .ico{width:38px;height:38px;font-size:21px}
+.grp .grid .big>span:last-child{font:600 18px/1.2 "Barlow Semi Condensed",sans-serif}
+.grp .grid .big small{font-size:13px}
+.grp.one .grid .tile{grid-column:auto}
+@media(min-width:700px){.grp{max-width:760px;margin:0 auto 12px}.grp .grid{grid-template-columns:1fr 1fr}.grp.one .grid{grid-template-columns:1fr}}
+
+
+/* Página inicial: busca como ação principal; categorias como navegação secundária. */
+main{max-width:980px!important;padding:28px 20px 48px!important}
+.search-area{max-width:820px;margin:8px auto 0}
+.search-label{margin:0 0 10px 5px;color:var(--acc);font:700 12px/1.2 Barlow Semi Condensed,Barlow,sans-serif;letter-spacing:.2em}
+.sb{position:relative!important;top:auto!important;z-index:2;display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:76px;padding:0 22px;margin:0;border-radius:20px;background:linear-gradient(145deg,rgba(19,54,100,.98),rgba(10,26,53,.98));border:2px solid rgba(76,145,255,.9);box-shadow:0 0 0 5px rgba(46,124,255,.12),0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);transition:border-color .18s,box-shadow .18s}
+.sb:focus-within{border-color:#8DBBFF;box-shadow:0 0 0 6px rgba(46,124,255,.2),0 16px 38px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.2)}
+.sb>span{flex:none;color:#9FC7FF;font:400 32px/1 Arial,sans-serif}
+.sb input{width:100%;height:72px;font:500 20px Barlow,system-ui,sans-serif;color:#F1F6FF}
+.sb input::placeholder{color:#A9BCD8;opacity:1}
+.search-area{position:relative;z-index:12}
+.search-suggestions{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:30;display:grid;gap:5px;padding:8px;border:1px solid rgba(141,187,255,.38);border-radius:16px;background:rgba(8,20,44,.98);box-shadow:0 16px 36px rgba(0,0,0,.42);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.search-suggestions[hidden]{display:none}
+.search-suggestion{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:9px 12px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.045);color:#EAF2FF;text-align:left;font:500 16px Barlow,system-ui,sans-serif;cursor:pointer}
+.search-suggestion:after{content:'↵';color:#8FB8F5;font-size:15px}
+.search-suggestion.active,.search-suggestion:hover,.search-suggestion:focus-visible{background:rgba(76,145,255,.2);border-color:rgba(141,187,255,.5);outline:none}
+.browse-label{max-width:760px;margin:36px auto 12px;padding:0 2px;color:var(--mute);font:600 12px/1.3 Barlow Semi Condensed,Barlow,sans-serif;letter-spacing:.16em}
+.grp{max-width:760px;margin:0 auto 8px!important;border:1px solid rgba(142,163,194,.18);border-radius:12px;background:rgba(255,255,255,.025);box-shadow:none}
+.grp .cat-toggle{min-height:54px;padding:11px 15px;color:#C8D5E8;font-size:18px;font-weight:600}
+.grp .cat-toggle .chev{color:#7899C5;font-size:21px}
+.grp.expanded{border-color:rgba(76,145,255,.42);background:rgba(255,255,255,.045)}
+.grp.expanded .cat-toggle{color:var(--ink)}
+.grp .grid{padding:0 10px 10px}
+.grp .grid .big{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.1)}
+#search-results{max-width:820px;margin:14px auto 18px}
+#nf{max-width:820px;margin:14px auto}
+@media(max-width:480px){
+ main{padding:24px 14px 36px!important}
+ .search-area{margin-top:5px}
+ .sb{min-height:68px;padding:0 16px;border-radius:17px;gap:10px}
+ .sb input{height:64px;font-size:18px}
+ .sb>span{font-size:29px}
+ .browse-label{margin-top:30px}
+}
+@media(min-width:700px){
+ main{padding:42px 28px 56px!important}
+ .search-area{margin-top:16px}
+ .sb{min-height:82px}
+ .sb input{height:78px;font-size:22px}
+ .browse-label{margin-top:44px}
+}
+
 </style>
 </head>
 <body>
@@ -254,11 +334,16 @@ main{max-width:1200px;padding:20px 28px 40px}
     <div class='hrow'></div>
   </div></header>
 <main>
-  <div class='sb'><span aria-hidden='true'>🔍</span><input id='q' type='search' placeholder='Buscar procedimento' aria-label='Buscar procedimento' autocomplete='off'></div>
-  <section class='grp g-net'><h3 class='sec'>Rede</h3><nav class='grid'><button class='big tile' id='open' data-k='switch reset resetar console putty link virada'><span class="ico">🔁</span><span>Virada de Link</span></button><button class='big tile' id='openf' data-k='fluxograma conexões rede cuiabá portas'><span class='ico'>🌐</span><span>Guia de Conexões</span></button><button class='big tile' id='openmk' data-k='mikrotik winbox backup gpon planilha acesso remoto loopback'><span class='ico'>📡</span><span>Mikrotik</span></button></nav></section>
-  <section class='grp g-cam'><h3 class='sec'>Câmeras e gravador</h3><nav class='grid'><button class='big tile' id='opencam' data-k='câmera offline sem acesso senha ip coleta imagem gravação problemas'><span class='ico'>📷</span><span>Câmeras</span></button><button class='big tile' id='opennvr' data-k='nvr gravador hdmi sem vídeo bateria reset rede ip dns tcp'><span class='ico'>⚙️</span><span>Manutenção do NVR</span></button><button class='big tile' id='openvg' data-k='vigia mais adicionar câmeras nvr automático manual'><span class='ico'>🛡️</span><span>Vigia Mais</span></button><button class='big tile' id='openap' data-k='aluno presente planta câmeras posição ip'><span class='ico'>🏫</span><span>Aluno Presente</span></button></nav></section>
-  <section class='grp g-alm one'><h3 class='sec'>Alarme</h3><nav class='grid'><button class='big tile' id='openal' data-k='alarme central sensor teclado bornes configuração hikvision ax'><span class='ico'>🚨</span><span>Instalação e Configuração de Alarme</span></button></nav></section>
-  <section class='grp g-app one'><h3 class='sec'>Aplicativos</h3><nav class='grid'><button class='big tile' id='openapp' data-k='moni mobile aplicativo monitoramento celular instalar configurar'><span class='ico'>📲</span><span>Aplicativo de Monitoramento</span></button></nav></section>
+  <section class='search-area' aria-label='Busca principal'>
+    <p class='search-label'>PESQUISE EM TODO O SITE</p>
+    <div class='sb'><span aria-hidden='true'>⌕</span><input id='q' type='search' placeholder='Ex.: sensor, senha, câmera, gravador...' aria-label='Buscar em todo o conteúdo do site' autocomplete='off' aria-autocomplete='list' aria-controls='search-suggestions' aria-expanded='false'></div>
+    <div id='search-suggestions' class='search-suggestions' role='listbox' aria-label='Sugestões de pesquisa' hidden></div>
+  </section>
+  <p class='browse-label'>OU NAVEGUE POR CATEGORIA</p>
+<section class='grp g-net'><button class='cat-toggle' type='button' aria-expanded='false'><span>Rede</span><span class='chev' aria-hidden='true'>＋</span></button><nav class='grid'><button class='big tile' id='open' data-k='switch reset resetar console putty link virada'><span class="ico">🔁</span><span>Virada de Link</span></button><button class='big tile' id='openf' data-k='fluxograma conexões rede cuiabá portas'><span class='ico'>🌐</span><span>Guia de Conexões</span></button><button class='big tile' id='openmk' data-k='mikrotik winbox backup gpon planilha acesso remoto loopback'><span class='ico'>📡</span><span>Mikrotik</span></button></nav></section>
+  <section class='grp g-cam'><button class='cat-toggle' type='button' aria-expanded='false'><span>Câmeras e gravador</span><span class='chev' aria-hidden='true'>＋</span></button><nav class='grid'><button class='big tile' id='opencam' data-k='câmera offline sem acesso senha ip coleta imagem gravação problemas'><span class='ico'>📷</span><span>Câmeras</span></button><button class='big tile' id='opennvr' data-k='nvr gravador hdmi sem vídeo bateria reset rede ip dns tcp'><span class='ico'>⚙️</span><span>Manutenção do NVR</span></button><button class='big tile' id='openvg' data-k='vigia mais adicionar câmeras nvr automático manual'><span class='ico'>🛡️</span><span>Vigia Mais</span></button><button class='big tile' id='openap' data-k='aluno presente planta câmeras posição ip'><span class='ico'>🏫</span><span>Aluno Presente</span></button></nav></section>
+  <section class='grp g-alm one'><button class='cat-toggle' type='button' aria-expanded='false'><span>Alarme</span><span class='chev' aria-hidden='true'>＋</span></button><nav class='grid'><button class='big tile' id='openal' data-k='alarme central sensor teclado bornes configuração hikvision ax'><span class='ico'>🚨</span><span>Instalação e Configuração de Alarme</span></button></nav></section>
+  <section class='grp g-app one'><button class='cat-toggle' type='button' aria-expanded='false'><span>Aplicativos</span><span class='chev' aria-hidden='true'>＋</span></button><nav class='grid'><button class='big tile' id='openapp' data-k='moni mobile aplicativo monitoramento celular instalar configurar'><span class='ico'>📲</span><span>Aplicativo de Monitoramento</span></button></nav></section>
   <p id='nf' hidden>Nenhum procedimento encontrado.</p>
   </main>
 
@@ -594,9 +679,183 @@ var h=e.target.closest('.hs');if(!h)return;var k=h.dataset.hs;if(k=='blP'){zoom(
 E('bda').onkeydown=function(e){var h=e.target.closest&&e.target.closest('.hs');if(h&&(e.key=='Enter'||e.key==' ')){e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
 E('bde').onkeydown=function(e){var h=e.target.closest&&e.target.closest('.tm');if(h&&(e.key=='Enter'||e.key==' ')){e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
 E('openal').onclick=function(){alm();E('ova').classList.add('on');E('cla').focus()};
-(function(){var q=E('q');function nz(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-q.oninput=function(){var w=nz(q.value).split(/\s+/).filter(Boolean),n=0;[].forEach.call(document.querySelectorAll('.tile'),function(t){var h=nz(t.textContent+' '+(t.dataset.k||'')),m=w.every(function(x){return h.indexOf(x)>-1});t.style.display=m?'':'none';if(m)n++});[].forEach.call(document.querySelectorAll('.grp'),function(g){g.style.display=[].some.call(g.querySelectorAll('.tile'),function(t){return t.style.display!='none'})?'':'none'});E('nf').hidden=n>0}})();
-(function(){var sb=document.querySelector('.sb'),row=document.querySelector('.hrow'),mq=matchMedia('(min-width:700px)');function pl(){if(mq.matches)row.appendChild(sb);else{var m=document.querySelector('main');m.insertBefore(sb,m.firstChild)}}pl();if(mq.addEventListener)mq.addEventListener('change',pl);else mq.addListener(pl)})();
+(function(){
+var q=E('q');
+function nz(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+// Converte somente conteúdo textual visível. Não indexa nomes de variáveis,
+// identificadores internos, atributos HTML ou nomes de propriedades do código.
+function visibleText(value,key){
+ if(value==null)return '';
+ if(key && /^(id|key|k|x|y|r|ok|w|q|e|class|style|viewBox|xmlns)$/i.test(key))return '';
+ if(typeof value==='string'){
+  return value
+   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ')
+   .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ')
+   .replace(/<[^>]*>/g,' ')
+   .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&')
+   .replace(/&quot;/gi,' ').replace(/&#39;|&apos;/gi,"'")
+   .replace(/&#(\d+);/g,function(_,n){return String.fromCharCode(Number(n))})
+   .replace(/\s+/g,' ').trim();
+ }
+ if(Array.isArray(value))return value.map(function(v){return visibleText(v)}).filter(Boolean).join(' ');
+ if(typeof value==='object')return Object.keys(value).map(function(k){return visibleText(value[k],k)}).filter(Boolean).join(' ');
+ return '';
+}
+var resultBox=document.createElement('div');resultBox.id='search-results';resultBox.setAttribute('aria-live','polite');
+E('nf').parentNode.insertBefore(resultBox,E('nf'));
+var searchItems=[];
+function addSearch(title,category,terms,action,key){searchItems.push({title:title,category:category,terms:visibleText(terms),action:action,key:key||category+'|'+title})}
+function openAlarmRoot(){alm();E('ova').classList.add('on');E('cla').focus()}
+function openAlarmCentral(){openAlarmRoot();alIns();alCen()}
+function openMikrotikRoot(){mm();E('ovm').classList.add('on');E('clm').focus()}
+
+// Guia de Conexões: indexa os rótulos e o texto realmente mostrado nas telas
+// de cada equipamento. Não acrescenta termos genéricos nem palavras-chave artificiais.
+var connectionContent=ND.map(function(n){return n.l}).concat([mk()]).concat(Object.keys(DV).map(function(k){return DV[k]()}));
+addSearch('Guia de Conexões','Rede',connectionContent,function(){E('openf').click()},'conexoes');
+addSearch('Virada de Link','Rede',S,function(){E('open').click()},'virada');
+
+// Câmeras: conteúdo dos itens reais do menu, sem nomes de propriedades do objeto.
+CM.forEach(function(c,k){addSearch(c.t,'Câmeras',c,function(){E('opencam').click();cmOpen(k)},'camera-'+k)});
+addSearch('Coleta de imagem','Câmeras',G.coleta,function(){gs('coleta')},'coleta');
+
+// Manutenção do NVR: inclui os detalhes que aparecem ao abrir cada campo.
+addSearch('Configuração de Rede','Manutenção do NVR',[NV,NETH,'Como descobrir o IP da rede Windows cmd ipconfig Endereço IPv4 Máscara de Sub-rede Gateway Padrão'],function(){openNvr();bn('Configuração de Rede',NETH,1)},'nvr-rede');
+addSearch('Problemas na Bateria','Manutenção do NVR',SY,function(){openNvr();SI=0;bats()},'nvr-bateria');
+addSearch('Como resetar o NVR','Manutenção do NVR',G.reset,function(){gs('reset')},'nvr-reset');
+addSearch('HDMI sem Vídeo','Manutenção do NVR',G.hdmi,function(){gs('hdmi')},'nvr-hdmi');
+
+// Mikrotik: conteúdo das etapas e explicações. Identificadores como ether4_cftv
+// permanecem pesquisáveis pelo nome completo, mas não por uma parte isolada.
+addSearch('Configuração na Planilha de GPON','Mikrotik',[GP,G.gpon],function(){gs('gpon')},'mk-gpon');
+addSearch('Mikrotik sem acesso remoto','Mikrotik',G.mkacc,function(){gs('mkacc')},'mk-acesso');
+addSearch('Como fazer Backup','Mikrotik',G.backup,function(){gs('backup')},'mk-backup');
+
+// Demais guias: todos os textos das etapas pertencem a uma única opção inicial.
+Object.keys(G).forEach(function(id){
+ var guide=G[id];
+ var category=id==='app'?'Aplicativos':id==='alcfg'?'Alarme':id==='vigia'?'Vigia Mais':id==='coleta'?'Câmeras':id==='camoff'||id==='camnet'||id==='ipconf'?'Câmeras':'Procedimentos';
+ var alreadyIndexed=['reset','hdmi','mkacc','backup','gpon','app','vigia','coleta','camoff','camnet','ipconf','alcfg'];
+ if(alreadyIndexed.indexOf(id)>-1 && ['reset','hdmi','mkacc','backup','gpon','coleta','app','alcfg'].indexOf(id)>-1)return;
+ addSearch(guide.n,category,guide,function(){gs(id)},'guide-'+id);
+});
+
+// Alarme: os resultados apontam para a página inicial do recurso, nunca para
+// uma etapa intermediária do passo a passo.
+addSearch('Instalação de Alarme','Alarme','Instalação de Alarme central sensores teclado bornes placa ligação',function(){openAlarmRoot();alIns()},'alarme-instalacao');
+addSearch('Configuração da central de alarme','Alarme',G.alcfg,function(){gs('alcfg')},'alarme-config');
+['c8','in','old'].forEach(function(k){
+ var title=CT[k];
+ addSearch(title,'Alarme',[title,NT[k]],function(){openAlarmCentral()},'alarme-ligacao-'+k);
+});
+addSearch('Sensor','Alarme',[AI,senSvg()],function(){openAlarmRoot();alIns();alSen()},'alarme-sensor');
+addSearch('Teclado','Alarme',[AI,tecSvg()],function(){openAlarmRoot();alIns();alTec()},'alarme-teclado');
+addSearch('Aplicativo de Monitoramento','Aplicativos',G.app,function(){gs('app')},'app-monitoramento');
+addSearch('Aluno Presente','Câmeras e gravador',[CP,plan()],function(){E('openap').click()},'aluno-presente');
+
+function hasWholeTerm(hay,term){
+ // '_' é parte de nomes técnicos (ex.: ether4_cftv); uma busca por CFTV
+ // não deve encontrar esse sufixo como se fosse uma palavra independente.
+ var escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ return new RegExp('(^|[^a-z0-9_])'+escaped+'($|[^a-z0-9_])','i').test(hay);
+}
+function renderSearchResults(words){
+ resultBox.innerHTML='';
+ if(!words.length)return 0;
+ var hits=searchItems.map(function(item){
+  var title=nz(item.title),hay=nz(item.title+' '+item.terms);
+  var titleHit=words.every(function(w){return hasWholeTerm(title,w)});
+  var allHit=words.every(function(w){return hasWholeTerm(hay,w)});
+  return allHit?{item:item,score:titleHit?0:1}:null;
+ }).filter(Boolean).sort(function(a,b){return a.score-b.score||a.item.title.localeCompare(b.item.title,'pt-BR')});
+ // Cada destino aparece uma vez, mesmo quando o termo ocorre em várias etapas.
+ var seen={};hits=hits.filter(function(hit){if(seen[hit.item.key])return false;seen[hit.item.key]=true;return true});
+ hits.slice(0,40).forEach(function(hit){
+  var b=document.createElement('button');b.type='button';b.className='big search-hit';
+  var icon=hit.item.category==='Alarme'?'🚨':hit.item.category==='Rede'?'🌐':hit.item.category.indexOf('NVR')>-1?'⚙️':hit.item.category==='Mikrotik'?'📡':hit.item.category==='Aplicativos'?'📲':hit.item.category==='Câmeras'?'📷':'⌕';
+  var title=document.createElement('span');title.textContent=hit.item.title;
+  var meta=document.createElement('small');meta.textContent=hit.item.category;title.appendChild(meta);
+  var ico=document.createElement('span');ico.className='ico';ico.setAttribute('aria-hidden','true');ico.textContent=icon;
+  b.appendChild(ico);b.appendChild(title);b.addEventListener('click',hit.item.action);resultBox.appendChild(b);
+ });
+ return hits.length;
+}
+
+// Dicionário de sugestões criado exclusivamente a partir dos títulos e textos já indexados.
+// Assim, o preenchimento automático não oferece termos inventados ou ausentes do site.
+var suggestionWords=[];
+searchItems.forEach(function(item){
+ var corpus=item.title+' '+item.terms;
+ var tokens=corpus.match(/[A-Za-zÀ-ÿ0-9]+(?:[-_][A-Za-zÀ-ÿ0-9]+)*/g)||[];
+ tokens.forEach(function(token){
+  var key=nz(token);
+  if(key.length<2||key.length>28)return;
+  var found=suggestionWords.find(function(entry){return entry.key===key});
+  if(found){found.count++;if(/[áéíóúâêôãõç]/i.test(token))found.value=token.toLocaleLowerCase('pt-BR')}
+  else suggestionWords.push({key:key,value:token.toLocaleLowerCase('pt-BR'),count:1});
+ });
+});
+var suggestionBox=E('search-suggestions'),suggestionOptions=[],activeSuggestion=-1;
+function hideSuggestions(){
+ suggestionBox.hidden=true;suggestionBox.innerHTML='';suggestionOptions=[];activeSuggestion=-1;
+ q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant');
+}
+function setActiveSuggestion(index){
+ if(!suggestionOptions.length)return;
+ activeSuggestion=(index+suggestionOptions.length)%suggestionOptions.length;
+ suggestionOptions.forEach(function(button,i){
+  var active=i===activeSuggestion;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));
+  if(active)q.setAttribute('aria-activedescendant',button.id);
+ });
+}
+function showSuggestions(){
+ suggestionBox.innerHTML='';suggestionOptions=[];activeSuggestion=-1;
+ var match=q.value.match(/(\S+)$/);
+ if(!match||nz(match[1]).length<2){hideSuggestions();return 0}
+ var prefix=nz(match[1]);
+ var matches=suggestionWords.filter(function(entry){return entry.key.indexOf(prefix)===0&&entry.key!==prefix})
+  .sort(function(a,b){return a.key.length-b.key.length||b.count-a.count||a.value.localeCompare(b.value,'pt-BR')})
+  .slice(0,6);
+ if(!matches.length){hideSuggestions();return 0}
+ matches.forEach(function(entry,i){
+  var button=document.createElement('button');button.type='button';button.className='search-suggestion';button.id='search-suggestion-'+i;button.setAttribute('role','option');button.setAttribute('aria-selected','false');button.textContent=entry.value;
+  button.addEventListener('pointerdown',function(event){event.preventDefault()});
+  button.addEventListener('click',function(){
+   var current=q.value,tail=current.match(/\S+$/),start=tail?current.length-tail[0].length:current.length;
+   q.value=current.slice(0,start)+entry.value;hideSuggestions();runSearch();q.focus();
+  });
+  suggestionBox.appendChild(button);suggestionOptions.push(button);
+ });
+ suggestionBox.hidden=false;q.setAttribute('aria-expanded','true');
+ return matches.length;
+}
+document.querySelectorAll('.grp').forEach(function(g){
+ var b=g.querySelector('.cat-toggle');if(!b)return;
+ b.addEventListener('click',function(){var on=!g.classList.contains('expanded');g.classList.toggle('expanded',on);b.setAttribute('aria-expanded',String(on));b.querySelector('.chev').textContent=on?'−':'＋'});
+});
+function runSearch(){
+ var words=nz(q.value).split(/\s+/).filter(Boolean);
+ if(words.length){document.querySelectorAll('.grp').forEach(function(g){g.style.display='none'});var count=renderSearchResults(words);resultBox.style.display='grid';E('nf').hidden=count>0;E('nf').textContent=count?'':'Nenhum procedimento encontrado.';}
+ else{resultBox.style.display='none';resultBox.innerHTML='';E('nf').hidden=true;document.querySelectorAll('.grp').forEach(function(g){g.style.display='';g.classList.remove('expanded');var b=g.querySelector('.cat-toggle');if(b){b.setAttribute('aria-expanded','false');b.querySelector('.chev').textContent='＋'}})}
+}
+q.oninput=function(){
+ runSearch();
+ var suggestionCount=showSuggestions();
+ if(suggestionCount>0&&E('nf').textContent==='Nenhum procedimento encontrado.')E('nf').hidden=true;
+};
+q.addEventListener('keydown',function(e){
+ if(e.key==='ArrowDown'&&suggestionOptions.length){e.preventDefault();setActiveSuggestion(activeSuggestion+1);return}
+ if(e.key==='ArrowUp'&&suggestionOptions.length){e.preventDefault();setActiveSuggestion(activeSuggestion<0?suggestionOptions.length-1:activeSuggestion-1);return}
+ if(e.key==='Enter'&&activeSuggestion>=0&&suggestionOptions[activeSuggestion]){e.preventDefault();suggestionOptions[activeSuggestion].click();return}
+ if(e.key==='Escape'){
+  if(!suggestionBox.hidden){hideSuggestions();e.stopPropagation();return}
+  q.value='';q.dispatchEvent(new Event('input'));q.blur();
+ }
+});
+document.addEventListener('pointerdown',function(event){if(!event.target.closest('.search-area'))hideSuggestions()});
+q.setAttribute('aria-describedby','nf');
+})();
+// A barra de busca permanece em destaque no corpo da página em qualquer largura de tela.
 function openNvr(){menuN();E('bdn').scrollTop=0;E('ovn').classList.add('on');E('cln').focus()};
 E('opennvr').onclick=function(){dlgc('Atenção',`<p class='say'>⚠️ <b>ATENÇÃO!</b> É EXTREMAMENTE IMPORTANTE que, após toda manutenção realizada em um NVR, seja conferido se a configuração de horário permanece no modo <b>NTP</b>.</p><p style='margin:16px 0 0'><b>🕒 CONFIGURAÇÃO NTP – NVR</b></p><p style='margin:6px 0 0'>Para garantir que o horário das gravações esteja correto, siga as configurações abaixo:</p><p style='margin:14px 0 0'>📍 <b>Caminho:</b></p>${pth(['Configurações','Sistema','Configuração da Hora'])}<p style='margin:14px 0 0'>⚙️ <b>Parâmetros:</b></p><ul class='cl' style='margin-top:6px'><li>Servidor NTP: <span class='cd'>d.st1.ntp.br</span></li><li>Porta: <span class='cd'>123</span></li><li>Intervalo: <span class='cd'>60 minutos</span></li></ul><p style='margin:6px 0 0'>💾 Após configurar, clique em <b>Salvar</b>.</p><div class='note'><b>Não finalizar a manutenção sem realizar essa verificação!</b></div>`,'Entendi',openNvr)};
 E('cln').onclick=function(){E('ovn').classList.remove('on')};
