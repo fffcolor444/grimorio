@@ -27,6 +27,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ov.on{display:flex}
 .sheet{width:100%;max-width:480px;max-height:92%;display:flex;flex-direction:column;background:var(--card);border-radius:18px 18px 0 0;border:2px solid var(--ink);border-bottom:0}
 .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
+.hd{gap:10px}.hd h2{flex:1;min-width:0;margin:0}
+.nav-back{flex:none;min-height:38px;padding:6px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 14px Barlow,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.nav-back:hover{border-color:var(--acc)}
 .x{width:44px;height:44px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
 .bar{display:flex;gap:6px;padding:0 16px 10px}
 .bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
@@ -387,8 +390,8 @@ function show(){var s=S[i];
 bar.innerHTML=S.map(function(_,k){return'<i class="'+(k<=i?"on":"")+'"></i>'}).join("");
 bd.innerHTML='<span class="chip">'+s.c+'</span><h2>'+s.t+'</h2>'+s.h;bd.scrollTop=0;
 bk.disabled=i==0;nx.textContent=i==S.length-1?"Concluir":i==0?"Começar":"Próximo"}
-function openSheet(){i=0;show();ov.classList.add("on");nx.focus()}
-function closeSheet(){ov.classList.remove("on")}
+function openSheet(){i=0;show();navOpen('ov');nx.focus()}
+function closeSheet(){navCloseAll()}
 document.getElementById("open").onclick=openSheet;
 document.getElementById("cl").onclick=closeSheet;
 bk.onclick=function(){if(i>0){i--;show()}};
@@ -397,6 +400,48 @@ ov.onclick=function(e){if(e.target==ov)closeSheet()};
 document.addEventListener("keydown",function(e){if(e.key=="Escape")closeSheet()});
 var ND=[{id:'onu',l:['ONU'],x:127.5,r:0,ok:1},{id:'mk',l:['Mikrotik'],x:127.5,r:1,ok:1},{id:'fw',l:['Firewall'],x:0,r:1,ok:1},{id:'sw8',l:['Switch 8 portas','(Aluno Presente)'],x:0,r:2,ok:1},{id:'cam1',l:['Câmeras','(Aluno Presente)'],x:0,r:3},{id:'swc',l:['Switch CFTV'],x:127.5,r:2,ok:1},{id:'nvr',l:['NVR Gravador'],x:127.5,r:3,ok:1},{id:'cam2',l:['Câmeras'],x:127.5,r:4},{id:'al',l:['Alarme'],x:255,r:2}];
 function E(i){return document.getElementById(i)}
+// Controla a navegação entre painéis: Voltar fecha somente o painel atual;
+// o X encerra toda a navegação e devolve o usuário ao ponto de entrada.
+var NAV_STACK=[],NAV_PARENT=Object.create(null),NAV_FOCUS=Object.create(null);
+function navOpen(id){
+ var el=E(id);if(!el)return;
+ var parent=NAV_PARENT[id]||null;
+ if(!el.classList.contains('on')){
+  for(var i=NAV_STACK.length-1;i>=0;i--){var candidate=E(NAV_STACK[i]);if(candidate&&candidate.classList.contains('on')){parent=NAV_STACK[i];break}}
+  NAV_PARENT[id]=parent;NAV_FOCUS[id]=document.activeElement;
+  NAV_STACK=NAV_STACK.filter(function(item){return item!==id});NAV_STACK.push(id);
+  el.classList.add('on');
+ }
+ var head=el.querySelector('.hd');
+ if(head){
+  var old=head.querySelector('.nav-back');if(old)old.remove();
+  if(parent&&E(parent)&&E(parent).classList.contains('on')){
+   var back=document.createElement('button');back.type='button';back.className='nav-back';back.textContent='← Voltar';back.setAttribute('aria-label','Voltar para a aba anterior');
+   back.addEventListener('click',function(){navBack(id)});
+   var title=head.querySelector('h2');head.insertBefore(back,title||head.firstChild);
+  }
+ }
+}
+function navCloseTab(id){
+ var el=E(id);if(!el)return;
+ var parent=NAV_PARENT[id],focus=NAV_FOCUS[id];
+ el.classList.remove('on');var head=el.querySelector('.hd'),back=head&&head.querySelector('.nav-back');if(back)back.remove();
+ NAV_STACK=NAV_STACK.filter(function(item){return item!==id});delete NAV_PARENT[id];delete NAV_FOCUS[id];
+ if(parent&&E(parent)&&E(parent).classList.contains('on')){
+  if(focus&&focus.isConnected){try{focus.focus({preventScroll:true})}catch(_){focus.focus()}}
+  else{var close=E(parent).querySelector('.x');if(close)close.focus()}
+ }
+}
+function navBack(id){
+ var parent=NAV_PARENT[id];
+ if(parent&&E(parent)&&E(parent).classList.contains('on'))navCloseTab(id);
+ else navCloseAll();
+}
+function navCloseAll(){
+ document.querySelectorAll('.ov.on').forEach(function(el){el.classList.remove('on');var back=el.querySelector('.nav-back');if(back)back.remove()});
+ NAV_STACK=[];NAV_PARENT=Object.create(null);NAV_FOCUS=Object.create(null);
+ if(typeof GS2!=='undefined')GS2=[];
+}
 var EG=[['onu','mk','v'],['mk','fw','l'],['fw','sw8','v'],['sw8','cam1','v'],['mk','swc','v'],['swc','al','r'],['swc','nvr','v'],['nvr','cam2','v']];
 function flow(W,H){var g=Math.max(18,W*.06),nw=(W-6-2*g)/3,nh=Math.max(44,Math.min(90,H*.11)),vg=(H-6-5*nh)/4,fs=Math.max(12,Math.min(22,nw*.115)),sf=Math.max(10,fs*.78),P={};
 ND.forEach(function(n){P[n.id]={x:3+Math.round(n.x/127.5)*(nw+g),y:3+n.r*(nh+vg)}});
@@ -425,8 +470,7 @@ swc:function(){var s=bx(72,80),k;for(k=0;k<12;k++)s+=pt(14+k*28,84,24,26,2*k+1,k
 nvr:function(){var s=bx(44,126),k;s+=pt(14,92,44,40,'LAN','on');for(k=0;k<16;k++)s+=pt(70+(k%8)*34,76+(k>7?36:0),28,30,k+1,'cm');s+=co(36,92,24,'Switch CFTV','s')+co(203,76,24,'16 câmeras')+lb(36,188,'LAN')+lb(203,188,'16 portas PoE');return pg('Ligue cada cabo nas portas destacadas. Azul claro: câmeras.',sv(200,s,'Portas do NVR'),[['LAN','Cabo do <b>Switch CFTV</b>'],['PoE 1 a 16','As <b>16 portas</b> são para as câmeras']])}
 };
 function det(id){var n=ND.filter(function(d){return d.id==id})[0];E('ttd').textContent=n.l.join(' ');
-E('bdd').innerHTML=(id=='mk'?mk():DV[id]?DV[id]():`<span class='chip'>Em breve</span><p>As conexões deste equipamento ainda não foram preenchidas.</p>`)+`<button class='btn y' id='bkd' style='width:100%;margin-top:16px'>Voltar ao fluxograma</button>`;
-E('bkd').onclick=function(){E('ovd').classList.remove('on')};E('bdd').scrollTop=0;E('ovd').classList.add('on');E('cld').focus()}
+E('bdd').innerHTML=(id=='mk'?mk():DV[id]?DV[id]():`<span class='chip'>Em breve</span><p>As conexões deste equipamento ainda não foram preenchidas.</p>`);E('bdd').scrollTop=0;navOpen('ovd');E('cld').focus()}
 E('bdf').innerHTML=`<p style='margin:0 0 12px;color:var(--mute)'>Toque em um equipamento para ver onde ligar os cabos.</p>`+`<div id='fc'></div>`+`<div class='lg'>Esse fluxograma só é válido para as unidades de Cuiabá</div>`;
 E('bdf').onclick=function(e){var g=e.target.closest('.nd.ok');if(g)det(g.dataset.id)};
 E('bdf').onkeydown=function(e){var g=e.target.closest('.nd.ok');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();det(g.dataset.id)}};
@@ -435,13 +479,13 @@ var NV=[
 {k:'mask',l:'Máscara de sub-rede',v:'255.255.255.x',h:`<p class='say'>O IP da Máscara deve seguir o mesmo da rede.</p><p>A máscara de sub-rede diz ao equipamento quais dispositivos estão na mesma rede local e quais estão fora dela. Ela deve ser igual à da rede do local, para o NVR conversar com os outros equipamentos.</p>`},
 {k:'gw',l:'Gateway padrão',v:'xxx.xxx.xxx.xxx',h:`<p class='say'>O IP do Gateway Padrão deve seguir o mesmo da rede.</p><p>O gateway padrão é a saída da rede: o equipamento para onde o NVR envia tudo o que vai para fora da rede local, como a internet. Sem ele, o NVR só enxerga a própria rede.</p>`},
 {k:'dns',l:'Servidor DNS',v:'8.8.8.8',h:`<p class='say'>DNS padrão do Google.</p><p>O DNS funciona como uma lista telefônica da internet: ele traduz nomes (como google.com) em endereços IP. O NVR usa o DNS para encontrar servidores na internet pelo nome.</p>`}];
-function dlg(t,h,b){E('ttd').textContent=t;E('bdd').innerHTML=h+`<button class='btn y' id='bkd' style='width:100%;margin-top:16px'>${b}</button>`;E('bkd').onclick=function(){E('ovd').classList.remove('on')};E('bdd').scrollTop=0;E('ovd').classList.add('on');E('cld').focus()}
+function dlg(t,h,b){E('ttd').textContent=t;E('bdd').innerHTML=h+`<button class='btn y' id='bkd' style='width:100%;margin-top:16px'>${b}</button>`;E('bkd').onclick=function(){navCloseTab('ovd')};E('bdd').scrollTop=0;navOpen('ovd');E('cld').focus()}
 var NETH=`<p style='margin:0 0 4px;color:var(--mute)'>Toque em cada campo para entender o que preencher.</p><div class='bc'>Configuration › Network › Basic Settings › TCP/IP</div>`+NV.map(function(f){return `<button class='fld' data-k='${f.k}'><small>${f.l}</small><b>${f.v}<i>ⓘ</i></b></button>`}).join('')+`<button class='btn' id='ipb' style='width:100%;margin-top:18px'>Como descobrir o IP da rede</button>`;
 function netClick(e){var b=e.target.closest('.fld');if(b){var f=NV.filter(function(d){return d.k==b.dataset.k})[0];dlg(f.l+' '+f.v,`<span class='chip'>Explicação</span>`+f.h,'Entendi')}else if(e.target.closest('#ipb'))dlg('Como descobrir o IP da rede',`<span class='chip'>Passo a passo</span><p>1. No notebook conectado à rede do local, tecle <b>Windows</b>, digite <b>cmd</b> e aperte Enter.</p><p>2. Na janela preta, digite o comando abaixo e aperte Enter:</p><pre style='margin-top:8px'>ipconfig</pre><p>3. Na resposta, veja os campos <b>Endereço IPv4</b>, <b>Máscara de Sub-rede</b> e <b>Gateway Padrão</b>. Eles mostram a rede do local, que o NVR deve seguir.</p>`,'Entendi')};
 function bn(t,b,back){E('ttn').textContent=t;E('bdn').innerHTML=(back?`<button class='bk' data-go='menu'>← Manutenção do NVR</button>`:'')+b;E('bdn').scrollTop=0}
 function menuN(){bn('Manutenção do NVR',`<p style='margin:0 0 14px;color:var(--mute)'>Escolha o que você precisa fazer.</p><button class='big' data-go='net'><span class='ico'>🌐</span><span>Configuração de Rede<small>IP, máscara, gateway e DNS</small></span></button><button class='big' data-go='bat'><span class='ico'>🔋</span><span>Problemas na Bateria<small>Principais sintomas</small></span></button><button class='big' data-go='rst'><span class='ico'>♻️</span><span>Como resetar o NVR<small>Restauração simples e de fábrica</small></span></button><button class='big' data-go='hdmi'><span class='ico'>🖥️</span><span>HDMI sem Vídeo<small>Sem imagem na tela do NVR</small></span></button>`,0)}
-function closeAll(){['ove','ovs','ovd','ovc','ovm','ovp','ova','ovn','ovf'].forEach(function(i){E(i).classList.remove('on')})}
-function dlgc(t,h,b,cb){E('ttd').textContent=t;E('bdd').innerHTML=h+`<button class='btn y' id='bkd' style='width:100%;margin-top:16px'>${b}</button>`;E('bkd').onclick=function(){E('ovd').classList.remove('on');if(cb)cb()};E('bdd').scrollTop=0;E('ovd').classList.add('on');E('cld').focus()}
+function closeAll(){navCloseAll()}
+function dlgc(t,h,b,cb){E('ttd').textContent=t;E('bdd').innerHTML=h+`<button class='btn y' id='bkd' style='width:100%;margin-top:16px'>${b}</button>`;E('bkd').onclick=function(){navCloseTab('ovd');if(cb)cb()};E('bdd').scrollTop=0;navOpen('ovd');E('cld').focus()}
 var SY=[['1. Data e hora ficam erradas','O gravador perde a data ou volta para uma data antiga após ser desligado.'],['2. Perda de configurações da BIOS','Podem ocorrer avisos durante a inicialização ou perda de ajustes.']],SI=0;
 function bats(){var n=SY.length,s=SY[SI];bn('Problemas na Bateria',`<h2 style='margin-bottom:16px'>Principais sintomas de bateria fraca ou descarregada</h2><button class='syc' data-sy='1'><span class='chip'>Sintoma ${SI+1} de ${n}</span><h3>${s[0]}</h3><p>${s[1]}</p><span class='hint'>${SI==n-1?'Toque no cartão para voltar ao primeiro':'Toque no cartão para ver o próximo ›'}</span></button><div class='dots'>${SY.map(function(_,k){return `<i class='${k==SI?'on':''}'></i>`}).join('')}</div>`,1)}
 E('bdn').onclick=function(e){var g=e.target.closest('[data-go]');if(g){var v=g.dataset.go;if(v=='menu')menuN();else if(v=='net')bn('Configuração de Rede',NETH,1);else if(v=='bat'){SI=0;bats()}else if(v=='hdmi')hd();else if(v=='rst')gs('reset');return}if(e.target.closest('[data-sy]')){SI=(SI+1)%SY.length;bats();return}netClick(e)};
@@ -455,10 +499,10 @@ E('bdc').innerHTML=`<p style='margin:0 0 14px;color:var(--mute)'>Escolha o probl
 function cmOpen(k){var c=CM[k],h;if(c.col){cola();return}E('ttd').textContent=c.t;
 if(c.c)h=`<span class='chip'>Causas prováveis</span><ul class='cl'>${lis(c.c.map(function(x){return x.indexOf('Conflito de IP')==0?`<button class='lk2' data-ip='1'>${x}</button>`:x}))}</ul><button class='btn y' data-cs='${k}' style='width:100%;margin-top:18px'>Como resolver</button>`;
 else h=`<span class='chip'>${c.sh}</span><ul class='cl'>${lis(c.b)}</ul><a class='btn y lk' href='${c.link}' target='_blank' rel='noopener noreferrer' style='margin-top:18px'>Como Redefinir Senha</a>`;
-E('bdd').innerHTML=h;E('bdd').scrollTop=0;E('ovd').classList.add('on');E('cld').focus()}
+E('bdd').innerHTML=h;E('bdd').scrollTop=0;navOpen('ovd');E('cld').focus()}
 E('bdc').onclick=function(e){var b=e.target.closest('[data-cm]');if(b)cmOpen(+b.dataset.cm)};
 E('bdd').onclick=function(e){var b=e.target.closest('[data-cs]');if(b)cmSol(+b.dataset.cs);if(e.target.closest('[data-ip]'))ipConf()};
-E('opencam').onclick=function(){E('bdc').scrollTop=0;E('ovc').classList.add('on');E('clc').focus()};
+E('opencam').onclick=function(){E('bdc').scrollTop=0;navOpen('ovc');E('clc').focus()};
 E('clc').onclick=function(){E('ovc').classList.remove('on')};
 E('cle').onclick=function(){E('ove').classList.remove('on')};
 E('ovc').onclick=function(e){if(e.target==E('ovc'))E('ovc').classList.remove('on')};
@@ -467,7 +511,7 @@ function bm(t,b,back){E('ttm').textContent=t;E('bdm').innerHTML=(back?`<button c
 function mm(){bm('Mikrotik',`<p style='margin:0 0 14px;color:var(--mute)'>Escolha o que você precisa fazer.</p><button class='big' data-mk='gpon'><span class='ico'>📊</span><span>Configuração na Planilha de GPON<small>Passo a passo em 10 etapas</small></span></button><button class='big' data-mk='acc'><span class='ico'>📡</span><span>Mikrotik sem acesso remoto<small>Conferir loopback e OSPF</small></span></button><button class='big' data-mk='bkp'><span class='ico'>💾</span><span>Como fazer Backup<small>Exportar a configuração</small></span></button>`,0)}
 E('bdm').onclick=function(e){var b=e.target.closest('[data-mk]');if(!b)return;var a=b.dataset.mk;
 if(a=='menu')mm();else if(a=='bkp')bkp();else if(a=='gpon')gsr();else if(a=='acc')gs('mkacc')};
-E('openmk').onclick=function(){mm();E('ovm').classList.add('on');E('clm').focus()};
+E('openmk').onclick=function(){mm();navOpen('ovm');E('clm').focus()};
 E('clm').onclick=function(){E('ovm').classList.remove('on')};
 E('ovm').onclick=function(e){if(e.target==E('ovm'))E('ovm').classList.remove('on')};
 var CP=[{id:16,x:32,y:34,a:30,b:[32,56],z:'Refeitório'},{id:15,x:178,y:34,a:150,b:[178,56],z:'Refeitório'},{id:11,x:320,y:172,a:140,b:[346,162],c:[346,182],cl:'02',z:'Entrada (IN)'},{id:12,x:240,y:172,a:40,b:[214,162],c:[214,182],cl:'02',z:'Área interna'},{id:13,x:240,y:224,a:-40,b:[214,208],c:[214,228],cl:'01',z:'Saída (OUT)'},{id:14,x:320,y:224,a:-140,b:[346,208],c:[346,228],cl:'01',z:'Área interna'}];
@@ -478,7 +522,7 @@ function camInfo(id){var c=CP.filter(function(d){return d.id==id})[0];dlgc('Câm
 E('bdp').innerHTML=`<p style='margin:0 0 8px;color:var(--mute)'>Toque em uma câmera para ver os detalhes.</p>`+plan()+`<div class='lg2'><span class='pill'>11</span><span>Os números indicam o final do IP das câmeras.<br>Por exemplo: 10.20.xx.<b class='ipe'>11</b> (unidades em Cuiabá), 10.19.xx.<b class='ipe'>11</b> (unidades em VG).</span></div><div class='lg2'><span class='pill o'>02</span><span>A segunda coluna indica o número do cliente.</span></div><div class='lg2'><span class='pill ic'>🍽️</span><span>Normalmente, o refeitório não segue um padrão.</span></div>`;
 E('bdp').onclick=function(e){var c=e.target.closest('.cam');if(c)camInfo(+c.dataset.cam)};
 E('bdp').onkeydown=function(e){var c=e.target.closest('.cam');if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();camInfo(+c.dataset.cam)}};
-E('openap').onclick=function(){E('bdp').scrollTop=0;E('ovp').classList.add('on');E('clp').focus()};
+E('openap').onclick=function(){E('bdp').scrollTop=0;navOpen('ovp');E('clp').focus()};
 E('clp').onclick=function(){E('ovp').classList.remove('on')};
 E('ovp').onclick=function(e){if(e.target==E('ovp'))E('ovp').classList.remove('on')};
 function P(){return [].slice.call(arguments).map(function(x){return `<b>${x}</b>`}).join(' › ')}
@@ -584,7 +628,7 @@ G.alcfg={n:'Configuração da central',s:[
 function pth(a){return `<div class='pth'>${a.map(function(x){return `<span>${x}</span>`}).join('<i>›</i>')}</div>`}
 function gtop(){return GS2[GS2.length-1]}
 function gnew(id){return {g:id,i:0,h:[],w:!!G[id].w,e:0,q:0}}
-function gs(id){GS2=[gnew(id)];E('ovs').classList.add('on');gr();E('cls').focus()}
+function gs(id){GS2=[gnew(id)];navOpen('ovs');gr();E('cls').focus()}
 function gr(){var s=gtop(),g=G[s.g],st=g.s,n=st.length,h;E('tts').textContent='Guia • '+g.n;
 if(s.w)h=`<p class='say'>${g.w}</p><button class='btn y gb' data-gx='go'>${g.wb||'Entendi'}</button>`;
 else if(s.e)h=`<span class='chip'>Resultado</span><h2>${g[s.e]||'Tudo certo!'}</h2><button class='btn y gb' data-gx='end'>${GS2.length>1?'Voltar ao guia':'Concluir'}</button>`;
@@ -600,9 +644,9 @@ else if(tg[0]=='@')GS2.push(gnew(tg.slice(1)));
 else{s.h.push(s.i);s.i=st.findIndex(function(x){return x.id==tg})}
 gr()}
 E('bds').onclick=function(e){var b=e.target.closest('[data-gx]');if(!b)return;var s=gtop(),a=b.dataset.gx;
-if(a=='go'){s.w=0;gr()}else if(a=='opt')gGo(b.dataset.t);else if(a=='next')gGo('next');else if(a=='close'){closeAll();GS2=[]}else if(a=='quick'){s.q=!s.q;gr()}else if(a=='jump'){s.q=0;s.h.push(s.i);s.i=+b.dataset.i;gr()}
+if(a=='go'){s.w=0;gr()}else if(a=='opt')gGo(b.dataset.t);else if(a=='next')gGo('next');else if(a=='close'){navCloseTab('ovs');GS2=[]}else if(a=='quick'){s.q=!s.q;gr()}else if(a=='jump'){s.q=0;s.h.push(s.i);s.i=+b.dataset.i;gr()}
 else if(a=='back'){if(s.h.length){s.i=s.h.pop();gr()}else if(GS2.length>1){GS2.pop();gr()}}
-else if(a=='end'){if(GS2.length>1){GS2.pop();gr()}else{E('ovs').classList.remove('on');GS2=[]}}};
+else if(a=='end'){if(GS2.length>1){GS2.pop();gr()}else{navCloseTab('ovs');GS2=[]}}};
 E('cls').onclick=function(){E('ovs').classList.remove('on');GS2=[]};
 E('ovs').onclick=function(e){if(e.target==E('ovs')){E('ovs').classList.remove('on');GS2=[]}};
 E('openapp').onclick=function(){gs('app')};
@@ -670,7 +714,7 @@ var s=`<svg width='${w}' height='134' viewBox='0 0 ${w} 134' role='img' aria-lab
 CP.forEach(function(c){var a=X[c[0]],b=X[c[1]]+36;s+=`<text x='${(a+b)/2}' y='14' text-anchor='middle' font-size='11' font-weight='600' fill='var(--acc)'>${c[2]}</text><path d='M${a} 20H${b}' stroke='var(--acc)' stroke-width='2'/>`});
 ZG.forEach(function(g){s+=`<rect x='${X[g[0]]-5}' y='26' width='${X[g[1]]-X[g[0]]+46}' height='72' rx='6' fill='none' stroke='#5F9BE0' stroke-dasharray='4 3'/>`});
 L.forEach(function(nm,i){var p=off+i+1,w0=wi(p),u=w0?' use':'',f=w0?`style='fill:${CK[w0[1]]}'`:'';s+=`<g class='tm${u}' data-t='${nm}' data-p='${p}' tabindex='0' role='button' aria-label='Borne ${p}, ${nm}' transform='translate(${X[i]} 34)'><rect class='b' ${f} width='36' height='56' rx='5'/><circle cx='18' cy='18' r='9' fill='#5b6e8a'/><path d='M12 18h12' stroke='#1b2430' stroke-width='2'/><text x='18' y='86' text-anchor='middle' font-size='12' font-weight='600' fill='var(--ink)'>${nm}</text></g>`});
-E('bde').innerHTML=`<span class='chip'>Toque em um borne</span><p style='margin:0 0 6px;color:var(--mute)'>Os bornes estão na ordem da placa, da esquerda para a direita. Cada borne tem a cor do cabo que se liga nele. Os bornes apagados não recebem ligação.</p><div class='zw'>${s}</svg></div><div class='bxs' id='zi' aria-live='polite'>Toque em um borne para ver a ligação.</div>`;E('bde').scrollTop=0;E('ove').classList.add('on');E('cle').focus()}
+E('bde').innerHTML=`<span class='chip'>Toque em um borne</span><p style='margin:0 0 6px;color:var(--mute)'>Os bornes estão na ordem da placa, da esquerda para a direita. Cada borne tem a cor do cabo que se liga nele. Os bornes apagados não recebem ligação.</p><div class='zw'>${s}</svg></div><div class='bxs' id='zi' aria-live='polite'>Toque em um borne para ver a ligação.</div>`;E('bde').scrollTop=0;navOpen('ove');E('cle').focus()}
 E('bde').onclick=function(e){var g=e.target.closest('.tm');if(!g)return;[].forEach.call(E('bde').querySelectorAll('.tm.sel'),function(x){x.classList.remove('sel')});g.classList.add('sel');var p=+g.dataset.p,w=wi(p);
 E('zi').innerHTML=`<b>Borne ${p} (${g.dataset.t})</b>`+(w?`<p style='margin:8px 0 0'><span class='chip'>${WG[w[0]]}</span></p><p style='margin:6px 0 0'><span class='dot' style='background:${CK[w[1]]}'></span><b>${w[4]} ${w[4]==1?'cabo '+w[1]:'cabos '+CPL[w[1]]}</b> ${w[2]}</p>`+(w[3]?`<div class='note'>${w[3]}</div>`:'')+(CMD=='in'&&p>=9&&p<=20?ilu():''):`<p style='margin:8px 0 0'>Não se liga nenhum cabo neste borne.</p>`)};
 E('bda').onclick=function(e){var b=e.target.closest('[data-al]');if(b){var a=b.dataset.al;if(a=='menu')alm();else if(a=='ins')alIns();else if(a=='cen')alCen();else if(a=='c8'||a=='in'||a=='old')alCenV(a);else if(a=='alr')alSen();else if(a=='tec')alTec();else gs('alcfg');return}
@@ -678,7 +722,7 @@ var h=e.target.closest('.hs');if(!h)return;var k=h.dataset.hs;if(k=='blP'){zoom(
 [].forEach.call(E('bda').querySelectorAll('.hs.sel'),function(x){x.classList.remove('sel')});h.classList.add('sel');E('alinfo').innerHTML=`<b>${AI[k][0]}</b><p style='margin:6px 0 0'>${AI[k][1]}</p>`};
 E('bda').onkeydown=function(e){var h=e.target.closest&&e.target.closest('.hs');if(h&&(e.key=='Enter'||e.key==' ')){e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
 E('bde').onkeydown=function(e){var h=e.target.closest&&e.target.closest('.tm');if(h&&(e.key=='Enter'||e.key==' ')){e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
-E('openal').onclick=function(){alm();E('ova').classList.add('on');E('cla').focus()};
+E('openal').onclick=function(){alm();navOpen('ova');E('cla').focus()};
 (function(){
 var q=E('q');
 function nz(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
@@ -733,9 +777,9 @@ if(window.MutationObserver){
 }
 var searchItems=[];
 function addSearch(title,category,terms,action,key){searchItems.push({title:title,category:category,terms:visibleText(terms),action:action,key:key||category+'|'+title})}
-function openAlarmRoot(){alm();E('ova').classList.add('on');E('cla').focus()}
+function openAlarmRoot(){alm();navOpen('ova');E('cla').focus()}
 function openAlarmCentral(){openAlarmRoot();alIns();alCen()}
-function openMikrotikRoot(){mm();E('ovm').classList.add('on');E('clm').focus()}
+function openMikrotikRoot(){mm();navOpen('ovm');E('clm').focus()}
 
 // Guia de Conexões: indexa os rótulos e o texto realmente mostrado nas telas
 // de cada equipamento. Não acrescenta termos genéricos nem palavras-chave artificiais.
@@ -884,16 +928,25 @@ document.addEventListener('pointerdown',function(event){if(!event.target.closest
 q.setAttribute('aria-describedby','nf');
 })();
 // A barra de busca permanece em destaque no corpo da página em qualquer largura de tela.
-function openNvr(){menuN();E('bdn').scrollTop=0;E('ovn').classList.add('on');E('cln').focus()};
+function openNvr(){menuN();E('bdn').scrollTop=0;navOpen('ovn');E('cln').focus()};
 E('opennvr').onclick=function(){dlgc('Atenção',`<p class='say'>⚠️ <b>ATENÇÃO!</b> É EXTREMAMENTE IMPORTANTE que, após toda manutenção realizada em um NVR, seja conferido se a configuração de horário permanece no modo <b>NTP</b>.</p><p style='margin:16px 0 0'><b>🕒 CONFIGURAÇÃO NTP – NVR</b></p><p style='margin:6px 0 0'>Para garantir que o horário das gravações esteja correto, siga as configurações abaixo:</p><p style='margin:14px 0 0'>📍 <b>Caminho:</b></p>${pth(['Configurações','Sistema','Configuração da Hora'])}<p style='margin:14px 0 0'>⚙️ <b>Parâmetros:</b></p><ul class='cl' style='margin-top:6px'><li>Servidor NTP: <span class='cd'>d.st1.ntp.br</span></li><li>Porta: <span class='cd'>123</span></li><li>Intervalo: <span class='cd'>60 minutos</span></li></ul><p style='margin:6px 0 0'>💾 Após configurar, clique em <b>Salvar</b>.</p><div class='note'><b>Não finalizar a manutenção sem realizar essa verificação!</b></div>`,'Entendi',openNvr)};
 E('cln').onclick=function(){E('ovn').classList.remove('on')};
 E('ovn').onclick=function(e){if(e.target==E('ovn'))E('ovn').classList.remove('on')};
-E('openf').onclick=function(){E('bdf').scrollTop=0;E('ovf').classList.add('on');fcr();E('clf').focus()};
+E('openf').onclick=function(){E('bdf').scrollTop=0;navOpen('ovf');fcr();E('clf').focus()};
 E('clf').onclick=function(){E('ovf').classList.remove('on')};
 E('cld').onclick=function(){E('ovd').classList.remove('on')};
 E('ovf').onclick=function(e){if(e.target==E('ovf'))E('ovf').classList.remove('on')};
 E('ovd').onclick=function(e){if(e.target==E('ovd'))E('ovd').classList.remove('on')};
 document.addEventListener('keydown',function(e){if(e.key=='Escape'){var o=['ove','ovs','ovd','ovc','ovm','ovp','ova','ovn','ovf'].filter(function(i){return E(i).classList.contains('on')})[0];if(o)E(o).classList.remove('on')}});
+document.addEventListener('click',function(event){
+ var target=event.target&&event.target.nodeType===1?event.target:event.target&&event.target.parentElement;
+ var closeButton=target&&target.closest?target.closest('.x'):null;
+ var backdrop=target&&target.classList&&target.classList.contains('ov')&&target.classList.contains('on');
+ if(closeButton||backdrop){event.preventDefault();event.stopImmediatePropagation();navCloseAll()}
+},true);
+document.addEventListener('keydown',function(event){
+ if(event.key==='Escape'&&document.querySelector('.ov.on')){event.preventDefault();event.stopImmediatePropagation();navCloseAll()}
+},true);
 </script>
 </body>
 </html>
